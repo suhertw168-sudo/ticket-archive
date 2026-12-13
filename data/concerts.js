@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:32:25）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:34:30）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -225,6 +225,22 @@ window.CONCERTS = [
     "price": 3880,
     "cover": "images/covers/2024-06-08-0pzyp-cover.jpg",
     "seatmap": "images/seatmaps/2024-06-08-0pzyp-seatmap.jpg",
+    "notes": ""
+  },
+  {
+    "id": "2024-03-03-n15ku",
+    "title": "IVE THE 1ST WORLD TOUR〈SHOW WHAT I HAVE〉IN TAIPEI",
+    "artist": "IVE",
+    "date": "2024-03-03",
+    "time": "18:00",
+    "venue": "國立體育大學綜合體育館",
+    "city": "台北",
+    "area": "藍一B單號區",
+    "row": "2",
+    "seat": "9",
+    "price": 4800,
+    "cover": "images/covers/2024-03-03-n15ku-cover.jpg",
+    "seatmap": "images/seatmaps/2024-03-03-n15ku-seatmap.jpg",
     "notes": ""
   }
 ];
