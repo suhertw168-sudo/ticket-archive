@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:53:30）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:57:16）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -320,6 +320,22 @@ window.CONCERTS = [
     "seat": "29",
     "price": 3000,
     "cover": "images/covers/2019-11-22-pahgb-cover.jpg",
+    "seatmap": "",
+    "notes": ""
+  },
+  {
+    "id": "2017-08-05-gkqod",
+    "title": "曾沛慈 2017「我愛你」台北演唱會",
+    "artist": "曾沛慈",
+    "date": "2017-08-05",
+    "time": "19:00",
+    "venue": "台北國際會議中心 TICC",
+    "city": "台北",
+    "area": "5樓",
+    "row": "44",
+    "seat": "45",
+    "price": 2399,
+    "cover": "images/covers/2017-08-05-gkqod-cover.jpg",
     "seatmap": "",
     "notes": ""
   }
