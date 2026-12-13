@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:38:20）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:40:33）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -273,6 +273,22 @@ window.CONCERTS = [
     "price": 5800,
     "cover": "images/covers/2023-06-24-limu6-cover.jpg",
     "seatmap": "images/seatmaps/2023-06-24-limu6-seatmap.jpg",
+    "notes": ""
+  },
+  {
+    "id": "2022-11-06-vaacp",
+    "title": "曾沛慈《今天陽光就是特別耀眼特別和諧》演唱會",
+    "artist": "曾沛慈",
+    "date": "2022-11-06",
+    "time": "17:00",
+    "venue": "Legacy Taipei",
+    "city": "台北",
+    "area": "全區",
+    "row": "搖滾站票",
+    "seat": "",
+    "price": 1200,
+    "cover": "images/covers/2022-11-06-vaacp-cover.jpg",
+    "seatmap": "",
     "notes": ""
   }
 ];
