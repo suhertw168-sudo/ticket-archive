@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午12:42:03）
+ * 演唱會票券資料（最後更新：2026/12/14 上午12:48:25）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -17,6 +17,22 @@ window.CONCERTS = [
     "price": 2800,
     "cover": "images/covers/2026-12-13-wetyv-cover.jpg",
     "seatmap": "images/seatmaps/2026-12-13-wetyv-seatmap.jpg",
+    "notes": ""
+  },
+  {
+    "id": "2026-11-27-9b1u2",
+    "title": "2026 HWANG MIN HYUN FANMEETING [PEACH-BLOSSOM] - TAIPEI",
+    "artist": "HWANG MIN HYUN",
+    "date": "2026-11-27",
+    "time": "19:00",
+    "venue": "Legacy TERA",
+    "city": "台北",
+    "area": "VIP B3",
+    "row": "10",
+    "seat": "38",
+    "price": 5880,
+    "cover": "images/covers/2026-11-27-9b1u2-cover.jpg",
+    "seatmap": "images/seatmaps/2026-11-27-9b1u2-seatmap.jpg",
     "notes": ""
   }
 ];
