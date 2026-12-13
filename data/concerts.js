@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午12:59:58）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:04:27）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -97,6 +97,22 @@ window.CONCERTS = [
     "price": 3380,
     "cover": "",
     "seatmap": "",
+    "notes": ""
+  },
+  {
+    "id": "2026-07-12-mnok8",
+    "title": "五月天 #5525+2《回到那一天》25週年巡迴演唱會・台北站",
+    "artist": "五月天",
+    "date": "2026-07-12",
+    "time": "12:00",
+    "venue": "台北大巨蛋",
+    "city": "台北",
+    "area": "L5看台506區",
+    "row": "2",
+    "seat": "16",
+    "price": 1525,
+    "cover": "images/covers/2026-07-12-mnok8-cover.jpg",
+    "seatmap": "images/seatmaps/2026-07-12-mnok8-seatmap.jpg",
     "notes": ""
   }
 ];
