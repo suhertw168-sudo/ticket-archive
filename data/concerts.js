@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:28:26）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:31:37）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -209,6 +209,22 @@ window.CONCERTS = [
     "price": 5880,
     "cover": "images/covers/2025-05-31-k8sfu-cover.jpg",
     "seatmap": "images/seatmaps/2025-05-31-k8sfu-seatmap.jpg",
+    "notes": ""
+  },
+  {
+    "id": "2024-06-08-0pzyp",
+    "title": "TANK呂建忠《關於愛和勇氣，再出發》演唱會 臺北站",
+    "artist": "TANK呂建忠",
+    "date": "2024-06-08",
+    "time": "19:00",
+    "venue": "台北國際會議中心 TICC",
+    "city": "台北",
+    "area": "3樓B4區",
+    "row": "13",
+    "seat": "16",
+    "price": 3880,
+    "cover": "images/covers/2024-06-08-0pzyp-cover.jpg",
+    "seatmap": "images/seatmaps/2024-06-08-0pzyp-seatmap.jpg",
     "notes": ""
   }
 ];
