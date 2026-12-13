@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（由網站「匯出」自動產生於 2026/12/14 上午12:25:06）
+ * 演唱會票券資料（最後更新：2026/12/14 凌晨12:41:34）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -18,22 +18,6 @@ window.CONCERTS = [
     "cover": "images/covers/2026-12-13-wetyv-cover.jpg",
     "seatmap": "images/seatmaps/2026-12-13-wetyv-seatmap.jpg",
     "notes": ""
-  },
-  {
-    "id": "sample-2025-stardust",
-    "title": "STARDUST 巡迴演唱會",
-    "artist": "範例歌手 A",
-    "date": "2025-08-16",
-    "time": "19:30",
-    "venue": "台北小巨蛋",
-    "city": "台北",
-    "area": "紅 2A 區",
-    "row": "12 排",
-    "seat": "8 號",
-    "price": 3800,
-    "cover": "images/covers/sample-2025-stardust.svg",
-    "seatmap": "images/seatmaps/sample-2025-stardust.svg",
-    "notes": "這是範例資料，可以刪掉換成你自己的回憶。安可唱了三首！"
   },
   {
     "id": "sample-2024-ocean",
