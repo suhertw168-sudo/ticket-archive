@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:36:19）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:38:20）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -257,6 +257,22 @@ window.CONCERTS = [
     "price": 3600,
     "cover": "images/covers/2023-08-12-1uf3h-cover.jpg",
     "seatmap": "images/seatmaps/2023-08-12-1uf3h-seatmap.jpg",
+    "notes": ""
+  },
+  {
+    "id": "2023-06-24-limu6",
+    "title": "IVE THE FIRST FAN CONCERT《The Prom Queens》IN TAIPEI",
+    "artist": "IVE",
+    "date": "2023-06-24",
+    "time": "17:00",
+    "venue": "台北流行音樂中心表演廳",
+    "city": "台北",
+    "area": "2樓D區",
+    "row": "12",
+    "seat": "16",
+    "price": 5800,
+    "cover": "images/covers/2023-06-24-limu6-cover.jpg",
+    "seatmap": "images/seatmaps/2023-06-24-limu6-seatmap.jpg",
     "notes": ""
   }
 ];
