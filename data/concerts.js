@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:52:41）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:53:30）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -319,7 +319,7 @@ window.CONCERTS = [
     "row": "15",
     "seat": "29",
     "price": 3000,
-    "cover": "",
+    "cover": "images/covers/2019-11-22-pahgb-cover.jpg",
     "seatmap": "",
     "notes": ""
   }
