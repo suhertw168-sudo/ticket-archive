@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ticket Archive</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎫</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="hero">
+    <h1>TICKET ARCHIVE</h1>
+    <p class="subtitle">每一張票根，都是一個晚上的光。</p>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <nav class="toolbar">
+    <input type="search" id="search" placeholder="搜尋歌手、演唱會、場館…" aria-label="搜尋" />
+    <div class="years" id="years" role="tablist" aria-label="依年份篩選"></div>
+    <button class="btn btn-primary" id="btnAdd">＋ 新增票券</button>
+  </nav>
+
+  <div class="draft-bar" id="draftBar" hidden>
+    <span id="draftText"></span>
+    <button class="btn btn-small" id="btnExport">匯出（下載 concerts.js 與圖片）</button>
+    <button class="btn btn-small btn-ghost" id="btnClearDrafts">清除草稿</button>
+  </div>
+
+  <main>
+    <section class="tickets" id="tickets" aria-live="polite"></section>
+    <p class="empty" id="empty" hidden>還沒有符合的票券。</p>
+  </main>
+
+  <footer class="footer">Made with ♥ · 資料存放於 <code>data/concerts.js</code></footer>
+
+  <!-- 詳細資訊 -->
+  <dialog id="detail" class="modal">
+    <button class="modal-close" data-close aria-label="關閉">×</button>
+    <div id="detailBody"></div>
+  </dialog>
+
+  <!-- 新增表單 -->
+  <dialog id="addDialog" class="modal">
+    <button class="modal-close" data-close aria-label="關閉">×</button>
+    <form id="addForm" class="form" method="dialog">
+      <h2>新增一張票券</h2>
+      <div class="grid2">
+        <label>演唱會名稱 *<input name="title" required /></label>
+        <label>歌手 / 團體 *<input name="artist" required /></label>
+        <label>日期 *<input type="date" name="date" required /></label>
+        <label>時間<input type="time" name="time" /></label>
+        <label>場館<input name="venue" placeholder="例如：台北小巨蛋" /></label>
+        <label>城市<input name="city" /></label>
+        <label>區域<input name="area" placeholder="例如：紅 2A 區" /></label>
+        <label>排<input name="row" placeholder="例如：12 排" /></label>
+        <label>座位<input name="seat" placeholder="例如：8 號" /></label>
+        <label>票價<input type="number" name="price" min="0" inputmode="numeric" /></label>
+      </div>
+      <div class="grid2 files">
+        <label class="file">封面圖
+          <input type="file" name="cover" accept="image/*" />
+          <img class="preview" data-preview="cover" alt="" hidden />
+        </label>
+        <label class="file">座位圖
+          <input type="file" name="seatmap" accept="image/*" />
+          <img class="preview" data-preview="seatmap" alt="" hidden />
+        </label>
+      </div>
+      <label>回憶筆記<textarea name="notes" rows="3" placeholder="那天發生了什麼？"></textarea></label>
+      <p class="hint">新增後會先以「草稿」存在這台電腦的瀏覽器裡。要永久保存，請按上方「匯出」並把檔案放進專案資料夾、推上 GitHub。</p>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" data-close>取消</button>
+        <button type="submit" class="btn btn-primary">儲存草稿</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="data/concerts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
