@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:11:49）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:12:04）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -121,7 +121,7 @@ window.CONCERTS = [
     "artist": "i-dle",
     "date": "2026-03-07",
     "time": "19:00",
-    "venue": "台北大巨蛋",
+    "venue": "臺北大巨蛋",
     "city": "台北",
     "area": "L5看台505區",
     "row": "6",
