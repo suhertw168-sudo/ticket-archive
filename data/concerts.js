@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午12:54:39）
+ * 演唱會票券資料（最後更新：2026/12/14 上午12:55:09）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -10,7 +10,7 @@ window.CONCERTS = [
     "date": "2026-12-13",
     "time": "18:30",
     "venue": "台北小巨蛋",
-    "city": "台灣",
+    "city": "台北",
     "area": "黃3C",
     "row": "18",
     "seat": "13",
