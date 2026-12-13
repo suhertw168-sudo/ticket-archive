@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:26:39）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:28:26）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -193,6 +193,22 @@ window.CONCERTS = [
     "price": 2225,
     "cover": "images/covers/2025-07-12-zuxtv-cover.jpg",
     "seatmap": "images/seatmaps/2025-07-12-zuxtv-seatmap.jpg",
+    "notes": ""
+  },
+  {
+    "id": "2025-05-31-k8sfu",
+    "title": "2025 KT POP",
+    "artist": "ALL",
+    "date": "2025-05-31",
+    "time": "18:00",
+    "venue": "高雄國家體育場",
+    "city": "高雄",
+    "area": "1樓G07區",
+    "row": "8",
+    "seat": "180",
+    "price": 5880,
+    "cover": "images/covers/2025-05-31-k8sfu-cover.jpg",
+    "seatmap": "images/seatmaps/2025-05-31-k8sfu-seatmap.jpg",
     "notes": ""
   }
 ];
