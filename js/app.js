@@ -12,7 +12,7 @@
     );
 
   const $ = (sel) => document.querySelector(sel);
-  const state = { year: "all", query: "" };
+  const state = { year: "all", query: "", editing: null };
 
   // ---------- data ----------
   let base = Array.isArray(window.CONCERTS) ? window.CONCERTS : [];
@@ -34,8 +34,19 @@
   const esc = (s) =>
     String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  // 純數字自動加上單位：18 → 18 排；舊資料「12 排」、「站區」維持原樣
+  function withUnit(v, unit) {
+    const s = String(v ?? "").trim();
+    return /^\d+$/.test(s) ? `${s} ${unit}` : s;
+  }
+  // 反過來：表單編輯時把「12 排」還原成「12」
+  function stripUnit(v, unit) {
+    const s = String(v ?? "").trim();
+    const m = s.match(new RegExp(`^(\\d+)\\s*${unit}$`));
+    return m ? m[1] : s;
+  }
   function seatText(c) {
-    return [c.area, c.row, c.seat].filter(Boolean).join(" · ");
+    return [c.area, withUnit(c.row, "排"), withUnit(c.seat, "號")].filter(Boolean).join(" · ");
   }
   function parseDate(d) {
     const [y, m, day] = (d || "").split("-").map(Number);
@@ -241,7 +252,7 @@
           <div class="ticket-stub">
             <span class="stub-month">${MONTHS[(m || 1) - 1]} ${y || ""}</span>
             <span class="stub-date">${String(day || "").padStart(2, "0")}</span>
-            ${seatText(c) ? `<span class="stub-seat">${esc(c.area || c.seat || c.row)}</span>` : ""}
+            ${seatText(c) ? `<span class="stub-seat">${esc(c.area || withUnit(c.row, "排") || withUnit(c.seat, "號"))}</span>` : ""}
           </div>
         </button>`;
       })
@@ -311,9 +322,12 @@
       }
       ${
         canDelete
-          ? `<div class="detail-actions"><button class="btn btn-danger" data-delete="${esc(c.id)}" data-draft="${c._draft ? 1 : ""}">${
-              c._draft ? "刪除這張草稿" : "從 GitHub 刪除這場"
-            }</button></div>`
+          ? `<div class="detail-actions">
+              <button class="btn btn-edit" data-edit="${esc(c.id)}">✏️ 編輯</button>
+              <button class="btn btn-danger" data-delete="${esc(c.id)}" data-draft="${c._draft ? 1 : ""}">${
+                c._draft ? "刪除這張草稿" : "從 GitHub 刪除這場"
+              }</button>
+            </div>`
           : ""
       }`;
     $("#detail").showModal();
@@ -374,17 +388,55 @@
     return `${date}-${Math.random().toString(36).slice(2, 7)}`;
   }
 
+  // 開啟表單：c 為 null 時是新增，否則是編輯
+  function openForm(c) {
+    const f = $("#addForm");
+    f.reset();
+    f.querySelectorAll(".preview").forEach((p) => (p.hidden = true));
+    state.editing = c ? { id: c.id, draft: !!c._draft } : null;
+    $("#addTitle").textContent = c ? "編輯票券" : "新增一張票券";
+    renderConnection();
+    if (c) {
+      $("#btnSubmit").textContent = "儲存修改";
+      f.title.value = c.title || "";
+      f.artist.value = c.artist || "";
+      f.date.value = c.date || "";
+      const [h, m] = (c.time || "").split(":");
+      if (h && m) {
+        if (![...f.timeM.options].some((o) => o.value === m)) f.timeM.add(new Option(m, m));
+        f.timeH.value = h;
+        f.timeM.value = m;
+      }
+      f.venue.value = c.venue || "";
+      f.city.value = c.city || "";
+      f.area.value = c.area || "";
+      f.row.value = stripUnit(c.row, "排");
+      f.seat.value = stripUnit(c.seat, "號");
+      f.price.value = c.price ?? "";
+      f.notes.value = c.notes || "";
+      for (const key of ["cover", "seatmap"]) {
+        const p = document.querySelector(`[data-preview="${key}"]`);
+        if (c[key]) { p.src = c[key]; p.hidden = false; }
+      }
+    }
+    $("#addDialog").showModal();
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     const form = e.target;
     const btn = $("#btnSubmit");
     const fd = new FormData(form);
+    const editing = state.editing; // { id, draft } 或 null
+    const old = editing ? allConcerts().find((x) => x.id === editing.id) : null;
     btn.disabled = true;
     const label = btn.textContent;
     btn.textContent = "處理圖片中…";
     try {
+      const newCover = await resizeImage(fd.get("cover"), 1200);
+      const newSeatmap = await resizeImage(fd.get("seatmap"), 1800);
       const entry = {
-        id: makeId(fd.get("date")),
+        id: old ? old.id : makeId(fd.get("date")),
         title: fd.get("title").trim(),
         artist: fd.get("artist").trim(),
         date: fd.get("date"),
@@ -395,19 +447,47 @@
         row: fd.get("row").trim(),
         seat: fd.get("seat").trim(),
         price: fd.get("price") ? Number(fd.get("price")) : null,
-        cover: await resizeImage(fd.get("cover"), 1200),
-        seatmap: await resizeImage(fd.get("seatmap"), 1800),
+        // 編輯時沒選新圖，就沿用原本的圖
+        cover: newCover || (old ? old.cover || "" : ""),
+        seatmap: newSeatmap || (old ? old.seatmap || "" : ""),
         notes: fd.get("notes").trim(),
       };
 
-      if (connected()) {
+      if (old && editing.draft) {
+        // 編輯草稿
+        const drafts = loadDrafts().map((d) => (d.id === entry.id ? entry : d));
+        try { saveDrafts(drafts); } catch { throw new Error("瀏覽器儲存空間不足，請先上傳或匯出草稿。"); }
+      } else if (connected()) {
         btn.textContent = "上傳到 GitHub 中…";
         const { entry: final, add } = materialize(entry);
-        await commit(`新增：${final.artist} ${final.title}`, (list) => ({ list: [...list, final], add }));
+        if (old) {
+          await commit(`修改：${final.artist} ${final.title}`, (list) => {
+            const prev = list.find((x) => x.id === final.id);
+            if (!prev) throw new Error("GitHub 上找不到這場，可能已經被刪除了。請重新整理網頁。");
+            // 換了新圖、而且舊圖路徑不同時，把舊圖刪掉
+            const remove = ["cover", "seatmap"]
+              .filter((k) => final[k] !== prev[k] && prev[k] && prev[k].startsWith("images/"))
+              .map((k) => prev[k])
+              .filter((p) => !add.some((a) => a.path === p));
+            // 沒換圖時，沿用 GitHub 上的路徑（避免本機暫存的圖被當成新圖）
+            if (!newCover) final.cover = prev.cover || "";
+            if (!newSeatmap) final.seatmap = prev.seatmap || "";
+            return {
+              list: list.map((x) => (x.id === final.id ? final : x)),
+              add: add.filter((a) => (a.path.includes("-cover.") ? newCover : newSeatmap)),
+              remove,
+            };
+          });
+        } else {
+          await commit(`新增：${final.artist} ${final.title}`, (list) => ({ list: [...list, final], add }));
+        }
         // 圖片在 GitHub Pages 更新前先用本機版本顯示
         const local = base.find((x) => x.id === final.id);
-        if (local) { local.cover = entry.cover || local.cover; local.seatmap = entry.seatmap || local.seatmap; }
-        toast("上傳成功！約 1～2 分鐘後所有裝置都看得到。", 6000);
+        if (local) {
+          if (newCover) local.cover = newCover;
+          if (newSeatmap) local.seatmap = newSeatmap;
+        }
+        toast(`${old ? "修改" : "上傳"}成功！約 1～2 分鐘後所有裝置都看得到。`, 6000);
       } else {
         const drafts = loadDrafts();
         drafts.push(entry);
@@ -417,8 +497,6 @@
           throw new Error("瀏覽器儲存空間不足，請先「匯出」並清除草稿，再繼續新增。");
         }
       }
-      form.reset();
-      form.querySelectorAll(".preview").forEach((p) => (p.hidden = true));
       $("#addDialog").close();
       render();
     } catch (err) {
@@ -574,7 +652,7 @@
     if (t) openDetail(t.dataset.id);
   });
 
-  $("#btnAdd").addEventListener("click", () => $("#addDialog").showModal());
+  $("#btnAdd").addEventListener("click", () => openForm(null));
   $("#btnSettings").addEventListener("click", openSettings);
   $("#addForm").addEventListener("submit", handleSubmit);
   $("#settingsForm").addEventListener("submit", saveSettings);
@@ -601,6 +679,13 @@
   document.querySelectorAll("dialog").forEach((dlg) => {
     dlg.addEventListener("click", async (e) => {
       if (e.target === dlg || e.target.closest("[data-close]")) return dlg.close();
+      const edit = e.target.closest("[data-edit]");
+      if (edit) {
+        const c = allConcerts().find((x) => x.id === edit.dataset.edit);
+        dlg.close();
+        if (c) openForm(c);
+        return;
+      }
       const del = e.target.closest("[data-delete]");
       if (del && (await deleteEntry(del.dataset.delete, !!del.dataset.draft, del))) {
         dlg.close();

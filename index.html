@@ -45,7 +45,7 @@
   <dialog id="addDialog" class="modal">
     <button class="modal-close" data-close aria-label="關閉">×</button>
     <form id="addForm" class="form" method="dialog">
-      <h2>新增一張票券</h2>
+      <h2 id="addTitle">新增一張票券</h2>
       <div class="grid2">
         <label>演唱會名稱 *<input name="title" required /></label>
         <label>歌手 / 團體 *<input name="artist" required /></label>
@@ -60,9 +60,14 @@
         </div>
         <label>場館<input name="venue" placeholder="例如：台北小巨蛋" /></label>
         <label>城市<input name="city" /></label>
-        <label>區域<input name="area" placeholder="例如：紅 2A 區" /></label>
-        <label>排<input name="row" placeholder="例如：12 排" /></label>
-        <label>座位<input name="seat" placeholder="例如：8 號" /></label>
+        <label>區域<input name="area" placeholder="例如：黃3C" /></label>
+        <div class="field">
+          <span>排 / 號</span>
+          <div class="seat-inputs">
+            <input name="row" inputmode="numeric" placeholder="18" aria-label="排" /><span>排</span>
+            <input name="seat" inputmode="numeric" placeholder="13" aria-label="號" /><span>號</span>
+          </div>
+        </div>
         <label>票價<input type="number" name="price" min="0" inputmode="numeric" /></label>
       </div>
       <div class="grid2 files">
