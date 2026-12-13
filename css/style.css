@@ -348,6 +348,19 @@ main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 60px; }
   background: #fffdf8;
   color: var(--ink);
 }
+.form .field { display: grid; gap: 4px; font-size: 14px; color: var(--ink-soft); }
+.time24 { display: flex; align-items: center; gap: 6px; }
+.time24 b { color: var(--ink); }
+.form select {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid #cfc3ad;
+  border-radius: 8px;
+  background: #fffdf8;
+  color: var(--ink);
+}
 .preview { max-height: 140px; object-fit: contain; border-radius: 8px; background: #eee; }
 .hint { font-size: 13px; color: var(--ink-soft); margin: 0; }
 .form-actions { display: flex; justify-content: flex-end; gap: 10px; }

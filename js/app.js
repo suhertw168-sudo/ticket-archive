@@ -388,7 +388,7 @@
         title: fd.get("title").trim(),
         artist: fd.get("artist").trim(),
         date: fd.get("date"),
-        time: fd.get("time") || "",
+        time: fd.get("timeH") && fd.get("timeM") ? `${fd.get("timeH")}:${fd.get("timeM")}` : "",
         venue: fd.get("venue").trim(),
         city: fd.get("city").trim(),
         area: fd.get("area").trim(),
@@ -541,6 +541,20 @@
     setStatus("已中斷連線。", "");
     render();
   }
+
+  // 時間下拉選單（固定 24 小時制，不受瀏覽器語言影響）
+  (function fillTimeSelects() {
+    const pad = (n) => String(n).padStart(2, "0");
+    const opts = (vals) => `<option value="">--</option>` + vals.map((v) => `<option value="${v}">${v}</option>`).join("");
+    const f = $("#addForm");
+    f.timeH.innerHTML = opts(Array.from({ length: 24 }, (_, i) => pad(i)));
+    f.timeM.innerHTML = opts(Array.from({ length: 12 }, (_, i) => pad(i * 5)));
+    // 選了「時」但沒選「分」時，自動帶 00
+    f.timeH.addEventListener("change", () => {
+      if (f.timeH.value && !f.timeM.value) f.timeM.value = "00";
+      if (!f.timeH.value) f.timeM.value = "";
+    });
+  })();
 
   // ---------- events ----------
   $("#search").addEventListener("input", (e) => {

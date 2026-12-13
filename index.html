@@ -50,7 +50,14 @@
         <label>演唱會名稱 *<input name="title" required /></label>
         <label>歌手 / 團體 *<input name="artist" required /></label>
         <label>日期 *<input type="date" name="date" required /></label>
-        <label>時間<input type="time" name="time" /></label>
+        <div class="field">
+          <span>時間（24 小時制）</span>
+          <div class="time24">
+            <select name="timeH" aria-label="時"></select>
+            <b>:</b>
+            <select name="timeM" aria-label="分"></select>
+          </div>
+        </div>
         <label>場館<input name="venue" placeholder="例如：台北小巨蛋" /></label>
         <label>城市<input name="city" /></label>
         <label>區域<input name="area" placeholder="例如：紅 2A 區" /></label>
