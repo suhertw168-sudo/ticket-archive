@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:04:27）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:07:48）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -113,6 +113,22 @@ window.CONCERTS = [
     "price": 1525,
     "cover": "images/covers/2026-07-12-mnok8-cover.jpg",
     "seatmap": "images/seatmaps/2026-07-12-mnok8-seatmap.jpg",
+    "notes": ""
+  },
+  {
+    "id": "2026-03-07-9n2s8",
+    "title": "i-dle 2026 WORLD TOUR [Syncopation] IN TAIPEI",
+    "artist": "i-dle",
+    "date": "2026-03-07",
+    "time": "19:00",
+    "venue": "台北大巨蛋",
+    "city": "台北",
+    "area": "L5層505",
+    "row": "6",
+    "seat": "7",
+    "price": 2480,
+    "cover": "images/covers/2026-03-07-9n2s8-cover.jpg",
+    "seatmap": "images/seatmaps/2026-03-07-9n2s8-seatmap.jpg",
     "notes": ""
   }
 ];
