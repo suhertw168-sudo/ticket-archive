@@ -2,6 +2,8 @@
   "use strict";
 
   const DRAFT_KEY = "concertTicketDrafts.v1";
+  const GH_KEY = "ticketArchive.github.v1";
+  const DATA_PATH = "data/concerts.js";
   const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
   const PLACEHOLDER =
     "data:image/svg+xml," +
@@ -13,7 +15,7 @@
   const state = { year: "all", query: "" };
 
   // ---------- data ----------
-  const base = Array.isArray(window.CONCERTS) ? window.CONCERTS : [];
+  let base = Array.isArray(window.CONCERTS) ? window.CONCERTS : [];
 
   function loadDrafts() {
     try { return JSON.parse(localStorage.getItem(DRAFT_KEY)) || []; }
@@ -22,11 +24,10 @@
   function saveDrafts(drafts) {
     localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts));
   }
+  const byDateDesc = (a, b) => (b.date + (b.time || "")).localeCompare(a.date + (a.time || ""));
   function allConcerts() {
     const drafts = loadDrafts().map((d) => ({ ...d, _draft: true }));
-    return [...base, ...drafts].sort((a, b) =>
-      (b.date + (b.time || "")).localeCompare(a.date + (a.time || ""))
-    );
+    return [...base, ...drafts].sort(byDateDesc);
   }
 
   // ---------- helpers ----------
@@ -44,8 +45,151 @@
     const dt = new Date(d + "T00:00:00");
     return isNaN(dt) ? "" : "日一二三四五六"[dt.getDay()];
   }
-  function imgSrc(c, key) {
-    return c[key] || "";
+
+  let toastTimer;
+  function toast(msg, ms = 4000) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    if (ms) toastTimer = setTimeout(() => (t.hidden = true), ms);
+  }
+
+  // ---------- GitHub ----------
+  function ghDefaults() {
+    const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
+    const first = location.pathname.split("/").filter(Boolean)[0];
+    return {
+      owner: m ? m[1] : "",
+      repo: m && first && !first.includes(".") ? first : "ticket-archive",
+      branch: "main",
+      token: "",
+    };
+  }
+  function ghConfig() {
+    try {
+      const c = JSON.parse(localStorage.getItem(GH_KEY));
+      return c && c.token && c.owner && c.repo ? c : null;
+    } catch { return null; }
+  }
+  const connected = () => !!ghConfig();
+
+  async function gh(path, opts = {}, cfg = ghConfig()) {
+    const res = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}${path}`, {
+      cache: "no-store",
+      ...opts,
+      headers: {
+        Authorization: `Bearer ${cfg.token}`,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        ...(opts.body ? { "Content-Type": "application/json" } : {}),
+      },
+    });
+    if (!res.ok) {
+      let detail = "";
+      try { detail = (await res.json()).message || ""; } catch {}
+      const err = new Error(ghErrorText(res.status, detail));
+      err.status = res.status;
+      throw err;
+    }
+    return res.status === 204 ? null : res.json();
+  }
+
+  function ghErrorText(status, detail) {
+    if (status === 401) return "權杖無效或已過期，請到 ⚙ 重新設定。";
+    if (status === 403) return "權杖沒有寫入權限，請確認 Contents 設為 Read and write。";
+    if (status === 404) return "找不到專案或分支，請確認帳號、專案名稱、分支，以及權杖有選到這個專案。";
+    if (status === 409 || status === 422) return "GitHub 上的資料剛好被更新了，請再按一次。";
+    return `GitHub 錯誤（${status}）${detail ? "：" + detail : ""}`;
+  }
+
+  function b64ToUtf8(b64) {
+    const bin = atob(b64.replace(/\s/g, ""));
+    return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+  }
+
+  function parseConcertsJs(text) {
+    const at = text.indexOf("window.CONCERTS");
+    const start = text.indexOf("[", at);
+    const end = text.lastIndexOf("]");
+    if (at < 0 || start < 0 || end < start) throw new Error("data/concerts.js 格式無法辨識。");
+    return JSON.parse(text.slice(start, end + 1));
+  }
+
+  function buildConcertsJs(list) {
+    return (
+      `/*\n * 演唱會票券資料（最後更新：${new Date().toLocaleString()}）\n` +
+      ` * 圖片放在 images/covers 與 images/seatmaps。\n */\n` +
+      `window.CONCERTS = ${JSON.stringify([...list].sort(byDateDesc), null, 2)};\n`
+    );
+  }
+
+  async function readRemote(cfg = ghConfig()) {
+    const ref = await gh(`/git/ref/heads/${encodeURIComponent(cfg.branch)}`, {}, cfg);
+    const headSha = ref.object.sha;
+    const file = await gh(`/contents/${DATA_PATH}?ref=${headSha}`, {}, cfg);
+    return { headSha, list: parseConcertsJs(b64ToUtf8(file.content)) };
+  }
+
+  /**
+   * 以「一個 commit」更新 GitHub：
+   * mutate(list) 回傳 { list, add: [{path, base64}], remove: [path] }
+   */
+  async function commit(message, mutate) {
+    const cfg = ghConfig();
+    const { headSha, list } = await readRemote(cfg);
+    const head = await gh(`/git/commits/${headSha}`);
+    const { list: next, add = [], remove = [] } = await mutate(list);
+
+    const tree = [];
+    for (const f of add) {
+      const blob = await gh(`/git/blobs`, { method: "POST", body: JSON.stringify({ content: f.base64, encoding: "base64" }) });
+      tree.push({ path: f.path, mode: "100644", type: "blob", sha: blob.sha });
+    }
+    if (remove.length) {
+      const existing = await gh(`/git/trees/${head.tree.sha}?recursive=1`);
+      const paths = new Set(existing.tree.map((t) => t.path));
+      remove.filter((p) => paths.has(p)).forEach((p) => tree.push({ path: p, mode: "100644", type: "blob", sha: null }));
+    }
+    tree.push({ path: DATA_PATH, mode: "100644", type: "blob", content: buildConcertsJs(next) });
+
+    const newTree = await gh(`/git/trees`, { method: "POST", body: JSON.stringify({ base_tree: head.tree.sha, tree }) });
+    const newCommit = await gh(`/git/commits`, {
+      method: "POST",
+      body: JSON.stringify({ message, tree: newTree.sha, parents: [headSha] }),
+    });
+    await gh(`/git/refs/heads/${encodeURIComponent(cfg.branch)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ sha: newCommit.sha }),
+    });
+    base = next;
+    return next;
+  }
+
+  // 草稿（圖片為 data URL）→ 正式資料與要上傳的圖片
+  function materialize(entry) {
+    const out = { ...entry };
+    delete out._draft;
+    const add = [];
+    for (const [key, folder] of [["cover", "covers"], ["seatmap", "seatmaps"]]) {
+      const v = entry[key];
+      if (v && v.startsWith("data:")) {
+        const path = `images/${folder}/${entry.id}-${key}.jpg`;
+        add.push({ path, base64: v.slice(v.indexOf(",") + 1) });
+        out[key] = path;
+      }
+    }
+    return { entry: out, add };
+  }
+
+  async function refreshFromGitHub() {
+    if (!connected()) return;
+    try {
+      base = (await readRemote()).list;
+      render();
+    } catch (e) {
+      if (e.status === 401 || e.status === 403 || e.status === 404) toast(e.message, 8000);
+    }
   }
 
   // ---------- render ----------
@@ -62,7 +206,7 @@
 
   function renderYears(list) {
     const years = [...new Set(list.map((c) => parseDate(c.date).y).filter(Boolean))].sort((a, b) => b - a);
-    const chips = ["all", ...years]
+    $("#years").innerHTML = ["all", ...years]
       .map(
         (y) =>
           `<button class="year-chip" role="tab" data-year="${y}" aria-selected="${String(state.year) === String(y)}">${
@@ -70,7 +214,6 @@
           }</button>`
       )
       .join("");
-    $("#years").innerHTML = chips;
   }
 
   function renderTickets(list) {
@@ -87,7 +230,7 @@
         return `
         <button class="ticket" data-id="${esc(c.id)}" aria-label="${esc(c.artist)} ${esc(c.title)}，${esc(c.date)}">
           ${c._draft ? '<span class="badge-draft">草稿</span>' : ""}
-          <img class="ticket-cover" src="${esc(imgSrc(c, "cover") || PLACEHOLDER)}" alt="" loading="lazy"
+          <img class="ticket-cover" src="${esc(c.cover || PLACEHOLDER)}" alt="" loading="lazy"
                onerror="this.onerror=null;this.src='${PLACEHOLDER}'" />
           <div class="ticket-main">
             <p class="ticket-artist">${esc(c.artist)}</p>
@@ -110,7 +253,20 @@
   function renderDraftBar() {
     const n = loadDrafts().length;
     $("#draftBar").hidden = n === 0;
-    $("#draftText").textContent = `有 ${n} 張票券是草稿，只存在這個瀏覽器中。匯出後放進專案資料夾並推上 GitHub 才會永久保存。`;
+    $("#btnUploadDrafts").hidden = !connected();
+    $("#draftText").textContent = connected()
+      ? `有 ${n} 張票券是草稿，還沒上傳到 GitHub。`
+      : `有 ${n} 張票券是草稿，只存在這個瀏覽器中。按 ⚙ 連線 GitHub 就能直接上傳，或用「匯出」手動上傳。`;
+  }
+
+  function renderConnection() {
+    const on = connected();
+    $("#btnSettings").classList.toggle("is-on", on);
+    $("#btnSettings").title = on ? "已連線 GitHub（點擊修改）" : "GitHub 連線設定";
+    $("#btnSubmit").textContent = on ? "上傳到 GitHub" : "儲存草稿";
+    $("#addHint").innerHTML = on
+      ? "按下後會直接存進你的 GitHub 專案，約 1～2 分鐘後所有裝置都看得到。"
+      : "尚未連線 GitHub，會先以「草稿」存在這個瀏覽器。按右上角 ⚙ 連線後，就能直接從手機上傳。";
   }
 
   function render() {
@@ -119,6 +275,7 @@
     renderYears(list);
     renderTickets(list);
     renderDraftBar();
+    renderConnection();
   }
 
   // ---------- detail ----------
@@ -126,10 +283,10 @@
     const c = allConcerts().find((x) => x.id === id);
     if (!c) return;
     const { y, m, day } = parseDate(c.date);
-    const seatmap = imgSrc(c, "seatmap");
+    const canDelete = c._draft || connected();
     $("#detailBody").innerHTML = `
       <div class="detail-hero">
-        <img src="${esc(imgSrc(c, "cover") || PLACEHOLDER)}" alt="${esc(c.title)} 封面"
+        <img src="${esc(c.cover || PLACEHOLDER)}" alt="${esc(c.title)} 封面"
              onerror="this.onerror=null;this.src='${PLACEHOLDER}'" />
         <div class="detail-info">
           <p class="ticket-artist">${esc(c.artist)}</p>
@@ -144,16 +301,48 @@
         </div>
       </div>
       ${
-        seatmap
+        c.seatmap
           ? `<div class="detail-seatmap">
               <h3>座位圖</h3>
-              <img src="${esc(seatmap)}" alt="${esc(c.title)} 座位圖" />
-              <p><a href="${esc(seatmap)}" target="_blank" rel="noopener">在新分頁開啟原圖 ↗</a></p>
+              <img src="${esc(c.seatmap)}" alt="${esc(c.title)} 座位圖" />
+              <p><a href="${esc(c.seatmap)}" target="_blank" rel="noopener">在新分頁開啟原圖 ↗</a></p>
             </div>`
           : ""
       }
-      ${c._draft ? `<div class="detail-actions"><button class="btn btn-ghost" style="color:var(--ink)" data-delete="${esc(c.id)}">刪除這張草稿</button></div>` : ""}`;
+      ${
+        canDelete
+          ? `<div class="detail-actions"><button class="btn btn-danger" data-delete="${esc(c.id)}" data-draft="${c._draft ? 1 : ""}">${
+              c._draft ? "刪除這張草稿" : "從 GitHub 刪除這場"
+            }</button></div>`
+          : ""
+      }`;
     $("#detail").showModal();
+  }
+
+  async function deleteEntry(id, isDraft, btn) {
+    if (isDraft) {
+      if (!confirm("確定刪除這張草稿？")) return false;
+      saveDrafts(loadDrafts().filter((d) => d.id !== id));
+      return true;
+    }
+    const c = base.find((x) => x.id === id);
+    if (!c || !confirm(`確定要從 GitHub 刪除「${c.title}」？封面圖與座位圖也會一起刪除。`)) return false;
+    btn.disabled = true;
+    btn.textContent = "刪除中…";
+    try {
+      await commit(`刪除：${c.artist} ${c.title}`, (list) => {
+        const target = list.find((x) => x.id === id);
+        const remove = target ? [target.cover, target.seatmap].filter((p) => p && p.startsWith("images/")) : [];
+        return { list: list.filter((x) => x.id !== id), remove };
+      });
+      toast("已刪除，約 1～2 分鐘後網站會更新。");
+      return true;
+    } catch (e) {
+      alert(e.message);
+      btn.disabled = false;
+      btn.textContent = "從 GitHub 刪除這場";
+      return false;
+    }
   }
 
   // ---------- add form ----------
@@ -164,7 +353,7 @@
       const img = await new Promise((res, rej) => {
         const i = new Image();
         i.onload = () => res(i);
-        i.onerror = rej;
+        i.onerror = () => rej(new Error("無法讀取這張圖片，請換一張（建議 JPG 或 PNG）。"));
         i.src = url;
       });
       const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
@@ -188,38 +377,85 @@
   async function handleSubmit(e) {
     e.preventDefault();
     const form = e.target;
+    const btn = $("#btnSubmit");
     const fd = new FormData(form);
-    const entry = {
-      id: makeId(fd.get("date")),
-      title: fd.get("title").trim(),
-      artist: fd.get("artist").trim(),
-      date: fd.get("date"),
-      time: fd.get("time") || "",
-      venue: fd.get("venue").trim(),
-      city: fd.get("city").trim(),
-      area: fd.get("area").trim(),
-      row: fd.get("row").trim(),
-      seat: fd.get("seat").trim(),
-      price: fd.get("price") ? Number(fd.get("price")) : null,
-      cover: await resizeImage(fd.get("cover"), 1200),
-      seatmap: await resizeImage(fd.get("seatmap"), 1800),
-      notes: fd.get("notes").trim(),
-    };
-    const drafts = loadDrafts();
-    drafts.push(entry);
+    btn.disabled = true;
+    const label = btn.textContent;
+    btn.textContent = "處理圖片中…";
     try {
-      saveDrafts(drafts);
-    } catch {
-      alert("瀏覽器儲存空間不足，請先「匯出」並清除草稿，再繼續新增。");
-      return;
+      const entry = {
+        id: makeId(fd.get("date")),
+        title: fd.get("title").trim(),
+        artist: fd.get("artist").trim(),
+        date: fd.get("date"),
+        time: fd.get("time") || "",
+        venue: fd.get("venue").trim(),
+        city: fd.get("city").trim(),
+        area: fd.get("area").trim(),
+        row: fd.get("row").trim(),
+        seat: fd.get("seat").trim(),
+        price: fd.get("price") ? Number(fd.get("price")) : null,
+        cover: await resizeImage(fd.get("cover"), 1200),
+        seatmap: await resizeImage(fd.get("seatmap"), 1800),
+        notes: fd.get("notes").trim(),
+      };
+
+      if (connected()) {
+        btn.textContent = "上傳到 GitHub 中…";
+        const { entry: final, add } = materialize(entry);
+        await commit(`新增：${final.artist} ${final.title}`, (list) => ({ list: [...list, final], add }));
+        // 圖片在 GitHub Pages 更新前先用本機版本顯示
+        const local = base.find((x) => x.id === final.id);
+        if (local) { local.cover = entry.cover || local.cover; local.seatmap = entry.seatmap || local.seatmap; }
+        toast("上傳成功！約 1～2 分鐘後所有裝置都看得到。", 6000);
+      } else {
+        const drafts = loadDrafts();
+        drafts.push(entry);
+        try {
+          saveDrafts(drafts);
+        } catch {
+          throw new Error("瀏覽器儲存空間不足，請先「匯出」並清除草稿，再繼續新增。");
+        }
+      }
+      form.reset();
+      form.querySelectorAll(".preview").forEach((p) => (p.hidden = true));
+      $("#addDialog").close();
+      render();
+    } catch (err) {
+      alert(err.message || String(err));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = label;
     }
-    form.reset();
-    form.querySelectorAll(".preview").forEach((p) => (p.hidden = true));
-    $("#addDialog").close();
-    render();
   }
 
-  // ---------- export ----------
+  async function uploadDrafts() {
+    const drafts = loadDrafts();
+    if (!drafts.length) return;
+    const btn = $("#btnUploadDrafts");
+    btn.disabled = true;
+    btn.textContent = "上傳中…";
+    try {
+      const parts = drafts.map(materialize);
+      await commit(`新增 ${parts.length} 場演唱會`, (list) => {
+        const ids = new Set(list.map((x) => x.id));
+        return {
+          list: [...list, ...parts.map((p) => p.entry).filter((x) => !ids.has(x.id))],
+          add: parts.flatMap((p) => p.add),
+        };
+      });
+      localStorage.removeItem(DRAFT_KEY);
+      toast(`已上傳 ${parts.length} 張草稿，約 1～2 分鐘後網站會更新。`, 6000);
+      render();
+    } catch (e) {
+      alert(e.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "上傳草稿到 GitHub";
+    }
+  }
+
+  // ---------- export (未連線時的備用方案) ----------
   function download(name, href) {
     const a = document.createElement("a");
     a.href = href;
@@ -230,40 +466,80 @@
   }
 
   function exportAll() {
-    const drafts = loadDrafts();
-    const files = [];
-    const converted = drafts.map((d) => {
-      const out = { ...d };
-      if (d.cover && d.cover.startsWith("data:")) {
-        const name = `${d.id}-cover.jpg`;
-        files.push({ name, data: d.cover, folder: "images/covers" });
-        out.cover = `images/covers/${name}`;
-      }
-      if (d.seatmap && d.seatmap.startsWith("data:")) {
-        const name = `${d.id}-seatmap.jpg`;
-        files.push({ name, data: d.seatmap, folder: "images/seatmaps" });
-        out.seatmap = `images/seatmaps/${name}`;
-      }
-      return out;
-    });
-
-    const merged = [...base, ...converted].sort((a, b) => b.date.localeCompare(a.date));
-    const js =
-      `/*\n * 演唱會票券資料（由網站「匯出」自動產生於 ${new Date().toLocaleString()}）\n` +
-      ` * 圖片放在 images/covers 與 images/seatmaps。\n */\n` +
-      `window.CONCERTS = ${JSON.stringify(merged, null, 2)};\n`;
-    const blobUrl = URL.createObjectURL(new Blob([js], { type: "text/javascript" }));
+    const parts = loadDrafts().map(materialize);
+    const files = parts.flatMap((p) => p.add);
+    const merged = [...base, ...parts.map((p) => p.entry)];
+    const blobUrl = URL.createObjectURL(new Blob([buildConcertsJs(merged)], { type: "text/javascript" }));
     download("concerts.js", blobUrl);
     setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
 
-    files.forEach((f, i) => setTimeout(() => download(f.name, f.data), 400 * (i + 1)));
-
-    const lines = files.map((f) => `• ${f.name} → ${f.folder}/`).join("\n");
+    files.forEach((f, i) =>
+      setTimeout(() => download(f.path.split("/").pop(), "data:image/jpeg;base64," + f.base64), 400 * (i + 1))
+    );
+    const lines = files.map((f) => `• ${f.path.split("/").pop()} → ${f.path.slice(0, f.path.lastIndexOf("/"))}/`).join("\n");
     alert(
       `已下載：\n• concerts.js → data/（取代舊檔）\n${lines}\n\n` +
-        `把檔案放到對應資料夾後，推上 GitHub，再回來按「清除草稿」即可。\n` +
+        `把檔案放到對應資料夾後上傳到 GitHub，再回來按「清除草稿」即可。\n` +
         `（若瀏覽器詢問是否允許下載多個檔案，請選允許）`
     );
+  }
+
+  // ---------- settings ----------
+  function openSettings() {
+    const cfg = ghConfig() || { ...ghDefaults(), ...(JSON.parse(localStorage.getItem(GH_KEY) || "null") || {}) };
+    const f = $("#settingsForm");
+    f.owner.value = cfg.owner || "";
+    f.repo.value = cfg.repo || "";
+    f.branch.value = cfg.branch || "main";
+    f.token.value = cfg.token || "";
+    $("#btnDisconnect").hidden = !connected();
+    setStatus(connected() ? "✅ 目前已連線。" : "", "");
+    $("#settingsDialog").showModal();
+  }
+
+  function setStatus(msg, kind) {
+    const s = $("#settingsStatus");
+    s.textContent = msg;
+    s.dataset.kind = kind || "";
+  }
+
+  async function saveSettings(e) {
+    e.preventDefault();
+    const f = e.target;
+    const cfg = {
+      owner: f.owner.value.trim(),
+      repo: f.repo.value.trim(),
+      branch: f.branch.value.trim() || "main",
+      token: f.token.value.trim(),
+    };
+    const btn = $("#btnSaveSettings");
+    btn.disabled = true;
+    setStatus("連線測試中…", "");
+    try {
+      const repo = await gh("", {}, cfg);
+      if (!repo.permissions || !repo.permissions.push) {
+        throw new Error("這個權杖只能讀取、不能寫入，請把 Contents 權限設為 Read and write。");
+      }
+      const { list } = await readRemote(cfg);
+      localStorage.setItem(GH_KEY, JSON.stringify(cfg));
+      base = list;
+      setStatus(`✅ 連線成功！GitHub 上目前有 ${list.length} 場演唱會。`, "ok");
+      render();
+      setTimeout(() => $("#settingsDialog").close(), 1200);
+    } catch (err) {
+      setStatus("❌ " + (err.message || String(err)), "error");
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function disconnect() {
+    if (!confirm("確定要中斷連線？這台裝置上儲存的權杖會被清除。")) return;
+    localStorage.removeItem(GH_KEY);
+    $("#settingsForm").token.value = "";
+    $("#btnDisconnect").hidden = true;
+    setStatus("已中斷連線。", "");
+    render();
   }
 
   // ---------- events ----------
@@ -285,8 +561,11 @@
   });
 
   $("#btnAdd").addEventListener("click", () => $("#addDialog").showModal());
+  $("#btnSettings").addEventListener("click", openSettings);
   $("#addForm").addEventListener("submit", handleSubmit);
-  $("#addForm").addEventListener("change", async (e) => {
+  $("#settingsForm").addEventListener("submit", saveSettings);
+  $("#btnDisconnect").addEventListener("click", disconnect);
+  $("#addForm").addEventListener("change", (e) => {
     if (e.target.type !== "file") return;
     const p = document.querySelector(`[data-preview="${e.target.name}"]`);
     const file = e.target.files[0];
@@ -297,19 +576,19 @@
   });
 
   $("#btnExport").addEventListener("click", exportAll);
+  $("#btnUploadDrafts").addEventListener("click", uploadDrafts);
   $("#btnClearDrafts").addEventListener("click", () => {
-    if (confirm("確定要清除所有草稿嗎？請先確認已經匯出並放進專案資料夾。")) {
+    if (confirm("確定要清除所有草稿嗎？請先確認已經上傳或匯出。")) {
       localStorage.removeItem(DRAFT_KEY);
       render();
     }
   });
 
   document.querySelectorAll("dialog").forEach((dlg) => {
-    dlg.addEventListener("click", (e) => {
-      if (e.target === dlg || e.target.closest("[data-close]")) dlg.close();
+    dlg.addEventListener("click", async (e) => {
+      if (e.target === dlg || e.target.closest("[data-close]")) return dlg.close();
       const del = e.target.closest("[data-delete]");
-      if (del && confirm("確定刪除這張草稿？")) {
-        saveDrafts(loadDrafts().filter((d) => d.id !== del.dataset.delete));
+      if (del && (await deleteEntry(del.dataset.delete, !!del.dataset.draft, del))) {
         dlg.close();
         render();
       }
@@ -317,4 +596,5 @@
   });
 
   render();
+  refreshFromGitHub();
 })();

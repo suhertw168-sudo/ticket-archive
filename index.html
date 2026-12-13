@@ -17,11 +17,13 @@
   <nav class="toolbar">
     <input type="search" id="search" placeholder="搜尋歌手、演唱會、場館…" aria-label="搜尋" />
     <div class="years" id="years" role="tablist" aria-label="依年份篩選"></div>
+    <button class="btn btn-icon" id="btnSettings" aria-label="GitHub 連線設定" title="GitHub 連線設定">⚙</button>
     <button class="btn btn-primary" id="btnAdd">＋ 新增票券</button>
   </nav>
 
   <div class="draft-bar" id="draftBar" hidden>
     <span id="draftText"></span>
+    <button class="btn btn-small btn-primary" id="btnUploadDrafts" hidden>上傳草稿到 GitHub</button>
     <button class="btn btn-small" id="btnExport">匯出（下載 concerts.js 與圖片）</button>
     <button class="btn btn-small btn-ghost" id="btnClearDrafts">清除草稿</button>
   </div>
@@ -67,15 +69,55 @@
         </label>
       </div>
       <label>回憶筆記<textarea name="notes" rows="3" placeholder="那天發生了什麼？"></textarea></label>
-      <p class="hint">新增後會先以「草稿」存在這台電腦的瀏覽器裡。要永久保存，請按上方「匯出」並把檔案放進專案資料夾、推上 GitHub。</p>
+      <p class="hint" id="addHint"></p>
       <div class="form-actions">
         <button type="button" class="btn btn-ghost" data-close>取消</button>
-        <button type="submit" class="btn btn-primary">儲存草稿</button>
+        <button type="submit" class="btn btn-primary" id="btnSubmit">儲存</button>
       </div>
     </form>
   </dialog>
 
-  <script src="data/concerts.js"></script>
-  <script src="js/app.js"></script>
+  <!-- GitHub 連線設定 -->
+  <dialog id="settingsDialog" class="modal">
+    <button class="modal-close" data-close aria-label="關閉">×</button>
+    <form id="settingsForm" class="form" method="dialog" autocomplete="off">
+      <h2>連線 GitHub</h2>
+      <p class="hint">連線後，在任何裝置（包含手機）新增票券都會直接存進你的 GitHub 專案，不用再匯出。設定只存在這台裝置的瀏覽器裡，每台裝置要各設定一次。</p>
+      <div class="grid2">
+        <label>GitHub 帳號<input name="owner" required autocapitalize="off" spellcheck="false" /></label>
+        <label>專案名稱<input name="repo" required autocapitalize="off" spellcheck="false" /></label>
+      </div>
+      <label>分支<input name="branch" required autocapitalize="off" spellcheck="false" /></label>
+      <label>存取權杖（Personal access token）
+        <input name="token" type="password" required autocapitalize="off" spellcheck="false" placeholder="github_pat_…" />
+      </label>
+      <p class="hint">
+        還沒有權杖？到 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 建立 Fine-grained token</a>：
+        Repository access 只選 <b>ticket-archive</b>，Permissions 的 <b>Contents</b> 設為 <b>Read and write</b>。
+        權杖等同鑰匙，不要分享給別人，也不要貼進任何檔案裡。
+      </p>
+      <p class="status" id="settingsStatus" role="status"></p>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" id="btnDisconnect">中斷連線</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveSettings">測試並儲存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <!-- 每次載入都抓最新資料，避免瀏覽器快取舊版 -->
+  <script>
+    (function () {
+      var v = Date.now();
+      function load(src, next) {
+        var s = document.createElement("script");
+        s.src = src + "?v=" + v;
+        s.onload = s.onerror = next;
+        document.body.appendChild(s);
+      }
+      load("data/concerts.js", function () { load("js/app.js"); });
+    })();
+  </script>
 </body>
 </html>

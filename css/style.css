@@ -118,6 +118,40 @@ body {
 .btn-primary:hover { filter: brightness(1.1); }
 .btn-ghost { background: transparent; border: 1px solid #4a4155; }
 .btn-small { padding: 6px 12px; font-size: 14px; }
+.btn:disabled { opacity: .6; cursor: progress; }
+.btn-icon { padding: 9px 12px; font-size: 18px; line-height: 1; border: 1px solid #3a3244; position: relative; }
+.btn-icon.is-on::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4cd08a;
+}
+.btn-danger { background: transparent; color: #b3261e; border: 1px solid #e3b4b0; }
+
+.status { margin: 0; font-size: 14px; min-height: 1.2em; }
+.status[data-kind="ok"] { color: #1f7a45; }
+.status[data-kind="error"] { color: #b3261e; }
+.form a { color: var(--accent); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 50;
+  max-width: calc(100vw - 32px);
+  background: #2b2433;
+  color: var(--text);
+  border: 1px solid #4a4155;
+  padding: 12px 18px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  font-size: 14px;
+}
 
 .draft-bar {
   max-width: 1100px;
@@ -335,6 +369,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 60px; }
   /* 工具列：搜尋 + 新增同一列，年份單列可左右滑 */
   .toolbar { padding: 10px 16px; gap: 8px; }
   .toolbar input[type="search"] { flex: 1 1 0; min-width: 0; padding: 9px 12px; }
+  #btnSettings { order: 1; }
   #btnAdd { order: 2; padding: 9px 12px; white-space: nowrap; }
   .years {
     order: 3;
