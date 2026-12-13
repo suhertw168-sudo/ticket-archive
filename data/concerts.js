@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午12:56:21）
+ * 演唱會票券資料（最後更新：2026/12/14 上午12:57:50）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -49,6 +49,22 @@ window.CONCERTS = [
     "price": 5980,
     "cover": "images/covers/2026-11-22-l0wfu-cover.jpg",
     "seatmap": "images/seatmaps/2026-11-22-l0wfu-seatmap.jpg",
+    "notes": ""
+  },
+  {
+    "id": "2026-09-12-4jice",
+    "title": "IVE WORLD TOUR <SHOW WHAT I AM> IN TAIPEI",
+    "artist": "IVE",
+    "date": "2026-09-12",
+    "time": "18:00",
+    "venue": "台北小巨蛋",
+    "city": "台北",
+    "area": "黃3E",
+    "row": "21",
+    "seat": "19",
+    "price": 2300,
+    "cover": "images/covers/2026-09-12-4jice-cover.jpg",
+    "seatmap": "images/seatmaps/2026-09-12-4jice-seatmap.jpg",
     "notes": ""
   }
 ];
