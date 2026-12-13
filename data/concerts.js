@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:17:16）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:22:59）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -161,6 +161,22 @@ window.CONCERTS = [
     "price": 2990,
     "cover": "images/covers/2026-01-01-a7p1a-cover.jpg",
     "seatmap": "images/seatmaps/2026-01-01-a7p1a-seatmap.jpg",
+    "notes": ""
+  },
+  {
+    "id": "2025-11-08-oibc9",
+    "title": "2025 曾沛慈《關於愛這件事》巡迴演唱會",
+    "artist": "曾沛慈",
+    "date": "2025-11-08",
+    "time": "19:30",
+    "venue": "臺北流行音樂中心 表演廳",
+    "city": "台北",
+    "area": "1樓特B區",
+    "row": "11",
+    "seat": "14",
+    "price": 4280,
+    "cover": "images/covers/2025-11-08-oibc9-cover.jpg",
+    "seatmap": "",
     "notes": ""
   }
 ];
