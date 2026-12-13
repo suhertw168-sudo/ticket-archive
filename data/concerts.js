@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:07:48）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:08:17）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -123,7 +123,7 @@ window.CONCERTS = [
     "time": "19:00",
     "venue": "台北大巨蛋",
     "city": "台北",
-    "area": "L5層505",
+    "area": "L5看台505區",
     "row": "6",
     "seat": "7",
     "price": 2480,
