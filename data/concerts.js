@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午12:58:52）
+ * 演唱會票券資料（最後更新：2026/12/14 上午12:59:58）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -81,6 +81,22 @@ window.CONCERTS = [
     "price": 4800,
     "cover": "images/covers/2026-09-11-9fpjp-cover.jpg",
     "seatmap": "images/seatmaps/2026-09-11-9fpjp-seatmap.jpg",
+    "notes": ""
+  },
+  {
+    "id": "2026-09-05-60xhh",
+    "title": "ITZY 3RD WORLD TOUR <TUNNEL VISION> in TAIPEI",
+    "artist": "ITZY",
+    "date": "2026-09-05",
+    "time": "18:00",
+    "venue": "台北小巨蛋",
+    "city": "台北",
+    "area": "黃3I",
+    "row": "02",
+    "seat": "2",
+    "price": 3380,
+    "cover": "",
+    "seatmap": "",
     "notes": ""
   }
 ];
