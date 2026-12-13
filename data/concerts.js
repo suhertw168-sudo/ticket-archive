@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:57:16）
+ * 演唱會票券資料（最後更新：2026/12/14 上午2:02:28）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -336,6 +336,22 @@ window.CONCERTS = [
     "seat": "45",
     "price": 2399,
     "cover": "images/covers/2017-08-05-gkqod-cover.jpg",
+    "seatmap": "",
+    "notes": ""
+  },
+  {
+    "id": "2015-02-07-mtkwp",
+    "title": "2015 我是曾沛慈 Live Concert",
+    "artist": "曾沛慈",
+    "date": "2015-02-07",
+    "time": "19:00",
+    "venue": "Legacy Taipei",
+    "city": "台北",
+    "area": "全區",
+    "row": "搖滾站票",
+    "seat": "",
+    "price": 1000,
+    "cover": "images/covers/2015-02-07-mtkwp-cover.jpg",
     "seatmap": "",
     "notes": ""
   }
