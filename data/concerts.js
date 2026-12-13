@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:41:33）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:43:38）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -289,6 +289,22 @@ window.CONCERTS = [
     "price": 1200,
     "cover": "images/covers/2022-11-06-vaacp-cover.jpg",
     "seatmap": "",
+    "notes": ""
+  },
+  {
+    "id": "2022-10-22-kvy0c",
+    "title": "周興哲 Eric Chou《Odyssey～旅程》台北小巨蛋演唱會",
+    "artist": "周興哲 Eric Chou",
+    "date": "2022-10-22",
+    "time": "19:30",
+    "venue": "台北小巨蛋",
+    "city": "台北",
+    "area": "黃2B",
+    "row": "12",
+    "seat": "16",
+    "price": 3480,
+    "cover": "images/covers/2022-10-22-kvy0c-cover.jpg",
+    "seatmap": "images/seatmaps/2022-10-22-kvy0c-seatmap.jpg",
     "notes": ""
   }
 ];
