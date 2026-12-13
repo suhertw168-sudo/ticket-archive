@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:22:59）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:26:39）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -177,6 +177,22 @@ window.CONCERTS = [
     "price": 4280,
     "cover": "images/covers/2025-11-08-oibc9-cover.jpg",
     "seatmap": "",
+    "notes": ""
+  },
+  {
+    "id": "2025-07-12-zuxtv",
+    "title": "五月天 #5525 LIVE TOUR《回到那一天》25週年巡迴演唱會",
+    "artist": "五月天",
+    "date": "2025-07-12",
+    "time": "18:30",
+    "venue": "臺北大巨蛋",
+    "city": "台北",
+    "area": "L4看台410區",
+    "row": "3",
+    "seat": "9",
+    "price": 2225,
+    "cover": "images/covers/2025-07-12-zuxtv-cover.jpg",
+    "seatmap": "images/seatmaps/2025-07-12-zuxtv-seatmap.jpg",
     "notes": ""
   }
 ];
