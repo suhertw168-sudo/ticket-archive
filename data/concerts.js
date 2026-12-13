@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午12:55:09）
+ * 演唱會票券資料（最後更新：2026/12/14 上午12:56:21）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -33,6 +33,22 @@ window.CONCERTS = [
     "price": 5880,
     "cover": "images/covers/2026-11-27-9b1u2-cover.jpg",
     "seatmap": "images/seatmaps/2026-11-27-9b1u2-seatmap.jpg",
+    "notes": ""
+  },
+  {
+    "id": "2026-11-22-l0wfu",
+    "title": "BTS WORLD TOUR 'ARIRANG' IN KAOHSIUNG",
+    "artist": "BTS",
+    "date": "2026-11-22",
+    "time": "19:00",
+    "venue": "高雄國家體育場",
+    "city": "高雄",
+    "area": "1樓C11",
+    "row": "2",
+    "seat": "284",
+    "price": 5980,
+    "cover": "images/covers/2026-11-22-l0wfu-cover.jpg",
+    "seatmap": "images/seatmaps/2026-11-22-l0wfu-seatmap.jpg",
     "notes": ""
   }
 ];
