@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:13:21）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:17:16）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -145,6 +145,22 @@ window.CONCERTS = [
     "price": 3980,
     "cover": "images/covers/2026-01-10-zyn21-cover.jpg",
     "seatmap": "images/seatmaps/2026-01-10-zyn21-seatmap.jpg",
+    "notes": ""
+  },
+  {
+    "id": "2026-01-01-a7p1a",
+    "title": "JOLIN 蔡依林 PLEASURE 世界巡迴演唱會",
+    "artist": "JOLIN 蔡依林",
+    "date": "2026-01-01",
+    "time": "19:30",
+    "venue": "臺北大巨蛋",
+    "city": "台北",
+    "area": "L5看台505區",
+    "row": "5",
+    "seat": "2",
+    "price": 2990,
+    "cover": "images/covers/2026-01-01-a7p1a-cover.jpg",
+    "seatmap": "images/seatmaps/2026-01-01-a7p1a-seatmap.jpg",
     "notes": ""
   }
 ];
