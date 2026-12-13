@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:43:38）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:52:41）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -305,6 +305,22 @@ window.CONCERTS = [
     "price": 3480,
     "cover": "images/covers/2022-10-22-kvy0c-cover.jpg",
     "seatmap": "images/seatmaps/2022-10-22-kvy0c-seatmap.jpg",
+    "notes": ""
+  },
+  {
+    "id": "2019-11-22-pahgb",
+    "title": "曾沛慈《謎之音》演唱會",
+    "artist": "曾沛慈",
+    "date": "2019-11-22",
+    "time": "19:30",
+    "venue": "台北國際會議中心 TICC",
+    "city": "台北",
+    "area": "3樓",
+    "row": "15",
+    "seat": "29",
+    "price": 3000,
+    "cover": "",
+    "seatmap": "",
     "notes": ""
   }
 ];
