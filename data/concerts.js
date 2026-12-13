@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:34:30）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:36:19）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -241,6 +241,22 @@ window.CONCERTS = [
     "price": 4800,
     "cover": "images/covers/2024-03-03-n15ku-cover.jpg",
     "seatmap": "images/seatmaps/2024-03-03-n15ku-seatmap.jpg",
+    "notes": ""
+  },
+  {
+    "id": "2023-08-12-1uf3h",
+    "title": "2023 HWANG MIN HYUN MINI CONCERT〈UNVEIL〉IN TAIPEI",
+    "artist": "HWANG MIN HYUN",
+    "date": "2023-08-12",
+    "time": "18:00",
+    "venue": "台北國際會議中心 TICC",
+    "city": "台北",
+    "area": "4樓B1區",
+    "row": "30",
+    "seat": "37",
+    "price": 3600,
+    "cover": "images/covers/2023-08-12-1uf3h-cover.jpg",
+    "seatmap": "images/seatmaps/2023-08-12-1uf3h-seatmap.jpg",
     "notes": ""
   }
 ];
