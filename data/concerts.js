@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:08:17）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:11:30）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -129,6 +129,22 @@ window.CONCERTS = [
     "price": 2480,
     "cover": "images/covers/2026-03-07-9n2s8-cover.jpg",
     "seatmap": "images/seatmaps/2026-03-07-9n2s8-seatmap.jpg",
+    "notes": ""
+  },
+  {
+    "id": "2026-01-10-zyn21",
+    "title": "第40屆金唱片頒獎典禮\tThe 40th Golden Disc Awards",
+    "artist": "ALL",
+    "date": "2026-01-10",
+    "time": "17:30",
+    "venue": "臺北大巨蛋",
+    "city": "台北",
+    "area": "L4看台402區",
+    "row": "3",
+    "seat": "8",
+    "price": 3980,
+    "cover": "images/covers/2026-01-10-zyn21-cover.jpg",
+    "seatmap": "images/seatmaps/2026-01-10-zyn21-seatmap.jpg",
     "notes": ""
   }
 ];
