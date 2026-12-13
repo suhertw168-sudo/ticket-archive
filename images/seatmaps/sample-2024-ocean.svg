@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" font-family="sans-serif">
+  <rect width="800" height="600" fill="#eef4f6"/>
+  <ellipse cx="400" cy="320" rx="360" ry="250" fill="#cfdde3"/>
+  <rect x="320" y="90" width="160" height="50" rx="6" fill="#1d3b47"/><text x="400" y="122" text-anchor="middle" fill="#fff" font-size="18">STAGE</text>
+  <rect x="260" y="160" width="130" height="110" fill="#f2b880"/><text x="325" y="220" text-anchor="middle" font-size="16">搖滾 A</text>
+  <rect x="410" y="160" width="130" height="110" fill="#e07a5f"/><text x="475" y="220" text-anchor="middle" font-size="16" fill="#fff">搖滾 B</text>
+  <circle cx="475" cy="245" r="10" fill="#ffd400" stroke="#333" stroke-width="2"/>
+  <rect x="230" y="290" width="340" height="120" fill="#a9c5a0"/><text x="400" y="355" text-anchor="middle" font-size="16">身障席 / 一般座位</text>
+  <text x="20" y="590" font-size="13" fill="#888">範例座位圖 · 黃點為我的位置</text>
+</svg>
