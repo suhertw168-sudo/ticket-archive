@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:11:30）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:11:49）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -105,7 +105,7 @@ window.CONCERTS = [
     "artist": "五月天",
     "date": "2026-07-12",
     "time": "12:00",
-    "venue": "台北大巨蛋",
+    "venue": "臺北大巨蛋",
     "city": "台北",
     "area": "L5看台506區",
     "row": "2",
