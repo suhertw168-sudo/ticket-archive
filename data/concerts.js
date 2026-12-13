@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午1:12:50）
+ * 演唱會票券資料（最後更新：2026/12/14 上午1:13:21）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -95,8 +95,8 @@ window.CONCERTS = [
     "row": "02",
     "seat": "2",
     "price": 3380,
-    "cover": "",
-    "seatmap": "",
+    "cover": "images/covers/2026-09-05-60xhh-cover.jpg",
+    "seatmap": "images/seatmaps/2026-09-05-60xhh-seatmap.jpg",
     "notes": ""
   },
   {
