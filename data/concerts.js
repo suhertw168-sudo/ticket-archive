@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/16 中午12:34:27）
+ * 演唱會票券資料（最後更新：2026/12/16 中午12:35:32）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -14,7 +14,7 @@ window.CONCERTS = [
     "area": "L4看台408區",
     "row": "5",
     "seat": "6",
-    "price": 2880,
+    "price": 2800,
     "cover": "images/covers/2027-01-10-2uvws-cover.jpg",
     "seatmap": "images/seatmaps/2027-01-10-2uvws-seatmap.jpg",
     "notes": ""
