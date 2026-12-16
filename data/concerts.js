@@ -1,8 +1,24 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/14 上午11:49:31）
+ * 演唱會票券資料（最後更新：2026/12/16 中午12:34:27）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
+  {
+    "id": "2027-01-10-2uvws",
+    "title": "YOASOBI ASIA 10-CITY DOME & STADIUM TOUR 2026-2027 超惑星 “SUPER PLANET” IN TAIPEI",
+    "artist": "YOASOBI",
+    "date": "2027-01-10",
+    "time": "18:00",
+    "venue": "臺北大巨蛋",
+    "city": "台北",
+    "area": "L4看台408區",
+    "row": "5",
+    "seat": "6",
+    "price": 2880,
+    "cover": "images/covers/2027-01-10-2uvws-cover.jpg",
+    "seatmap": "images/seatmaps/2027-01-10-2uvws-seatmap.jpg",
+    "notes": ""
+  },
   {
     "id": "2026-12-13-wetyv",
     "title": "田馥甄 要去什麼地方 2026台北小巨蛋演唱會",
