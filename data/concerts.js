@@ -1,5 +1,5 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/16 中午12:35:32）
+ * 演唱會票券資料（最後更新：2026/12/16 中午12:37:48）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
@@ -17,6 +17,22 @@ window.CONCERTS = [
     "price": 2800,
     "cover": "images/covers/2027-01-10-2uvws-cover.jpg",
     "seatmap": "images/seatmaps/2027-01-10-2uvws-seatmap.jpg",
+    "notes": ""
+  },
+  {
+    "id": "2026-12-27-p1g1u",
+    "title": "KENSHI YONEZU 2026-2027 WORLD TOUR / GHOST",
+    "artist": "KENSHI YONEZU",
+    "date": "2026-12-27",
+    "time": "18:00",
+    "venue": "臺北大巨蛋",
+    "city": "台北",
+    "area": "L5看台509區",
+    "row": "1",
+    "seat": "6",
+    "price": 2480,
+    "cover": "images/covers/2026-12-27-p1g1u-cover.jpg",
+    "seatmap": "images/seatmaps/2026-12-27-p1g1u-seatmap.jpg",
     "notes": ""
   },
   {
