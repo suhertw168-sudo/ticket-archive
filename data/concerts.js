@@ -1,8 +1,24 @@
 /*
- * 演唱會票券資料（最後更新：2026/12/16 中午12:37:48）
+ * 演唱會票券資料（最後更新：2026/12/26 下午1:09:32）
  * 圖片放在 images/covers 與 images/seatmaps。
  */
 window.CONCERTS = [
+  {
+    "id": "2027-04-03-nfzd9",
+    "title": "TAEYEON CONCERT - F.L.Y. in Taipei",
+    "artist": "TAEYEON",
+    "date": "2027-04-03",
+    "time": "18:00",
+    "venue": "臺北大巨蛋",
+    "city": "台北",
+    "area": "L3看台317區",
+    "row": "7",
+    "seat": "21",
+    "price": 4280,
+    "cover": "images/covers/2027-04-03-nfzd9-cover.jpg",
+    "seatmap": "images/seatmaps/2027-04-03-nfzd9-seatmap.jpg",
+    "notes": ""
+  },
   {
     "id": "2027-01-10-2uvws",
     "title": "YOASOBI ASIA 10-CITY DOME & STADIUM TOUR 2026-2027 超惑星 “SUPER PLANET” IN TAIPEI",
